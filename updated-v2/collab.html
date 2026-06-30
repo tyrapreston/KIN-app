@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Collab — KIN</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/collab-api.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -64,6 +66,7 @@
       font-size: 12px;
       color: white;
       cursor: pointer;
+      text-decoration: none;
     }
 
     /* FILTER BAR */
@@ -260,6 +263,24 @@
       background: var(--sage);
     }
 
+    .edit-btn {
+      background: transparent;
+      border: 1.5px solid rgba(30,26,23,0.15);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--charcoal);
+      cursor: pointer;
+      text-decoration: none;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     /* BOTTOM NAV */
     .bottom-nav {
       position: fixed;
@@ -307,7 +328,7 @@
   <!-- TOP BAR -->
   <div class="top-bar">
     <div class="logo">KIN<span class="logo-dot">.</span></div>
-    <div class="post-btn">+ Post</div>
+    <div class="post-btn" onclick="window.location.href='post-opportunity.html'">+ Post</div>
   </div>
 
   <!-- FILTER BAR -->
@@ -327,115 +348,11 @@
 
   <!-- COUNT -->
   <div class="count-row">
-    <div class="count-text">6 opportunities</div>
+    <div class="count-text" id="count-text">Loading opportunities...</div>
   </div>
 
   <!-- COLLAB CARDS -->
-  <div class="list">
-    <div class="collab-card">
-      <div class="card-top">
-        <div class="type-badge paid">Paid</div>
-        <div class="days-ago">1 day ago</div>
-      </div>
-      <div class="collab-title">Album Cover & Merch Design</div>
-      <div class="collab-desc">Houston-based rapper releasing debut LP. Need a graphic designer for full visual identity — cover, promo, merch.</div>
-      <div class="meta-row">
-        <div class="meta-text">📍 Houston or Remote</div>
-        <div class="meta-text">💰 $1,500 flat</div>
-      </div>
-      <div class="card-footer">
-        <div class="skill-row">
-          <div class="skill-tag">Graphic Design</div>
-          <div class="skill-tag">Brand Identity</div>
-          <div class="skill-tag">Merch</div>
-        </div>
-        <div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>
-      </div>
-    </div>
-
-    <div class="collab-card">
-      <div class="card-top">
-        <div class="type-badge paid">Paid</div>
-        <div class="days-ago">2 days ago</div>
-      </div>
-      <div class="collab-title">Independent Film — "Entre Mundos"</div>
-      <div class="collab-desc">Feature film by a Latina director. Seeking cinematographer, costume designer, and PA for 3-week shoot in East LA.</div>
-      <div class="meta-row">
-        <div class="meta-text">📍 Los Angeles</div>
-        <div class="meta-text">💰 $800–$1,200/wk</div>
-      </div>
-      <div class="card-footer">
-        <div class="skill-row">
-          <div class="skill-tag">Cinematography</div>
-          <div class="skill-tag">Costume Design</div>
-          <div class="skill-tag">Production</div>
-        </div>
-        <div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>
-      </div>
-    </div>
-
-    <div class="collab-card">
-      <div class="card-top">
-        <div class="type-badge paid">Paid</div>
-        <div class="days-ago">3 days ago</div>
-      </div>
-      <div class="collab-title">Fashion Brand Lookbook Shoot</div>
-      <div class="collab-desc">Black-owned streetwear brand. Needs photographer, stylist, and makeup artist for 1-day lookbook in Miami.</div>
-      <div class="meta-row">
-        <div class="meta-text">📍 Miami, FL</div>
-        <div class="meta-text">💰 $300–$600/role</div>
-      </div>
-      <div class="card-footer">
-        <div class="skill-row">
-          <div class="skill-tag">Photography</div>
-          <div class="skill-tag">Styling</div>
-          <div class="skill-tag">Makeup</div>
-        </div>
-        <div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>
-      </div>
-    </div>
-
-    <div class="collab-card">
-      <div class="card-top">
-        <div class="type-badge trade">Trade</div>
-        <div class="days-ago">4 days ago</div>
-      </div>
-      <div class="collab-title">Pop-up Exhibition — Collective Show</div>
-      <div class="collab-desc">Multi-discipline pop-up in Atlanta this fall. Looking for visual artists, a DJ, and an installation artist.</div>
-      <div class="meta-row">
-        <div class="meta-text">📍 Atlanta, GA</div>
-        <div class="meta-text">💰 Skills Trade</div>
-      </div>
-      <div class="card-footer">
-        <div class="skill-row">
-          <div class="skill-tag">Visual Art</div>
-          <div class="skill-tag">Installation</div>
-          <div class="skill-tag">DJ</div>
-        </div>
-        <div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>
-      </div>
-    </div>
-
-    <div class="collab-card">
-      <div class="card-top">
-        <div class="type-badge volunteer">Volunteer</div>
-        <div class="days-ago">6 days ago</div>
-      </div>
-      <div class="collab-title">Youth Mural Project — Community Wall</div>
-      <div class="collab-desc">Nonprofit needs mural artists for a neighborhood beautification project in South Chicago.</div>
-      <div class="meta-row">
-        <div class="meta-text">📍 Chicago, IL</div>
-        <div class="meta-text">💰 Portfolio Credit</div>
-      </div>
-      <div class="card-footer">
-        <div class="skill-row">
-          <div class="skill-tag">Mural Art</div>
-          <div class="skill-tag">Community Arts</div>
-        </div>
-        <div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>
-      </div>
-    </div>
-  </div>
+  <div class="list" id="collab-list"></div>
 
   <!-- BOTTOM NAV -->
   <div class="bottom-nav">
@@ -493,6 +410,62 @@
         chip.classList.add('active');
       });
     });
+
+    function payIcon(type) {
+      if (type === 'trade') return '🔄';
+      if (type === 'volunteer') return '🤝';
+      return '💰';
+    }
+
+    function renderCard(post) {
+      const type = KINCollab.getCompensationType(post) || 'paid';
+      const label = KINCollab.COMP_LABELS[type] || 'Paid';
+      const own = KINCollab.isOwnPost(post);
+      const skills = (post.skills || [])
+        .map((s) => `<div class="skill-tag">${escapeHtml(s)}</div>`)
+        .join('');
+
+      const actions = own
+        ? `<a class="edit-btn" href="post-opportunity.html?id=${encodeURIComponent(post.id)}">Edit</a>`
+        : `<div class="apply-btn" onclick="window.location.href='apply.html'">Apply</div>`;
+
+      return `
+        <div class="collab-card" data-type="${type}">
+          <div class="card-top">
+            <div class="type-badge ${type}">${label}</div>
+            <div class="days-ago">${KINCollab.formatDaysAgo(post.created_at)}</div>
+          </div>
+          <div class="collab-title">${escapeHtml(post.title)}</div>
+          <div class="collab-desc">${escapeHtml(post.description)}</div>
+          <div class="meta-row">
+            <div class="meta-text">📍 ${escapeHtml(post.location || 'Remote')}</div>
+            <div class="meta-text">${payIcon(type)} ${escapeHtml(post.pay || KINCollab.COMP_PAY_DEFAULTS[type] || '')}</div>
+          </div>
+          <div class="card-footer">
+            <div class="skill-row">${skills}</div>
+            <div class="card-actions">${actions}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadOpportunities() {
+      const list = document.getElementById('collab-list');
+      const countEl = document.getElementById('count-text');
+      const posts = await KINCollab.listOpportunities();
+      list.innerHTML = posts.map(renderCard).join('');
+      countEl.textContent = `${posts.length} opportunit${posts.length === 1 ? 'y' : 'ies'}`;
+    }
+
+    loadOpportunities();
   </script>
 
 </body>
