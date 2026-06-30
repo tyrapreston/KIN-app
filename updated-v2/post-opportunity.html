@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Post Opportunity — KIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/collab-api.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --terra: #C4622D;
+      --terra-light: #E8825A;
+      --charcoal: #1E1A17;
+      --muted: #9A8478;
+      --warm-white: #FDFAF5;
+      --sage: #7A9E7E;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--warm-white);
+      color: var(--charcoal);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid rgba(30,26,23,0.08);
+      padding: 60px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .cancel-btn {
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .header-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .save-btn {
+      background: var(--terra);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .save-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .steps {
+      display: flex;
+      gap: 8px;
+      padding: 16px 20px 0;
+    }
+
+    .step-dot {
+      flex: 1;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(30,26,23,0.1);
+    }
+
+    .step-dot.active,
+    .step-dot.done { background: var(--terra); }
+
+    .content { padding: 24px 20px; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; }
+
+    .step-heading {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .step-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .field-group { margin-bottom: 20px; }
+
+    .field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      background: white;
+      border: 1.5px solid rgba(30,26,23,0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      color: var(--charcoal);
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+    }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus { border-color: var(--terra); }
+
+    .field-textarea { min-height: 120px; resize: vertical; }
+
+    .type-options { display: flex; flex-direction: column; gap: 10px; }
+
+    .type-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: white;
+      border: 1.5px solid rgba(30,26,23,0.12);
+      border-radius: 12px;
+      padding: 14px 16px;
+      cursor: pointer;
+    }
+
+    .type-option.selected {
+      border-color: var(--terra);
+      background: rgba(196,98,45,0.06);
+    }
+
+    .type-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(30,26,23,0.2);
+      flex-shrink: 0;
+    }
+
+    .type-option.selected .type-radio {
+      border-color: var(--terra);
+      background: radial-gradient(circle, var(--terra) 45%, transparent 50%);
+    }
+
+    .type-label { font-weight: 600; font-size: 15px; }
+    .type-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .pay-section { margin-top: 16px; }
+
+    .nav-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 28px;
+    }
+
+    .btn-secondary,
+    .btn-primary {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-secondary {
+      background: white;
+      border: 1.5px solid rgba(30,26,23,0.12);
+      color: var(--charcoal);
+    }
+
+    .btn-primary {
+      background: var(--terra);
+      color: white;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(229,57,53,0.1);
+      border: 1px solid rgba(229,57,53,0.25);
+      color: #c62828;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .error-banner.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <a href="collab.html" class="cancel-btn">Cancel</a>
+    <div class="header-title" id="page-title">Post Opportunity</div>
+    <button type="button" class="save-btn" id="header-save" style="display:none;">Save</button>
+  </div>
+
+  <div class="steps">
+    <div class="step-dot active" data-step="0"></div>
+    <div class="step-dot" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+  </div>
+
+  <div class="content">
+    <div class="error-banner" id="error-banner"></div>
+
+    <form id="opp-form" novalidate>
+      <!-- Step 1: Basics -->
+      <div class="step-panel active" data-step="0">
+        <div class="step-heading">Project basics</div>
+        <div class="step-sub">Tell creators what you're looking for.</div>
+
+        <div class="field-group">
+          <label class="field-label" for="title">Title</label>
+          <input class="field-input" id="title" name="title" placeholder="e.g. Album Cover Design" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="description">Description</label>
+          <textarea class="field-textarea" id="description" name="description" placeholder="Describe the project, timeline, and what you need..." required></textarea>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="location">Location</label>
+          <input class="field-input" id="location" name="location" placeholder="e.g. Los Angeles or Remote" required>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn-primary" data-next>Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Compensation -->
+      <div class="step-panel" data-step="1">
+        <div class="step-heading">Compensation</div>
+        <div class="step-sub">How will collaborators be compensated?</div>
+
+        <div class="type-options" id="type-options">
+          <div class="type-option" data-type="paid">
+            <div class="type-radio"></div>
+            <div>
+              <div class="type-label">Paid</div>
+              <div class="type-desc">Budget or rate for the work</div>
+            </div>
+          </div>
+          <div class="type-option" data-type="trade">
+            <div class="type-radio"></div>
+            <div>
+              <div class="type-label">Trade</div>
+              <div class="type-desc">Skills or services exchanged</div>
+            </div>
+          </div>
+          <div class="type-option" data-type="volunteer">
+            <div class="type-radio"></div>
+            <div>
+              <div class="type-label">Volunteer</div>
+              <div class="type-desc">Portfolio credit or community project</div>
+            </div>
+          </div>
+        </div>
+
+        <input type="hidden" id="compensation_type" name="compensation_type">
+
+        <div class="pay-section" id="pay-section">
+          <div class="field-group">
+            <label class="field-label" for="pay" id="pay-label">Budget / Rate</label>
+            <input class="field-input" id="pay" name="pay" placeholder="e.g. $1,500 flat">
+          </div>
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn-secondary" data-back>Back</button>
+          <button type="button" class="btn-primary" data-next>Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Details -->
+      <div class="step-panel" data-step="2">
+        <div class="step-heading">Details</div>
+        <div class="step-sub">Skills needed and timeline.</div>
+
+        <div class="field-group">
+          <label class="field-label" for="skills">Skills needed</label>
+          <input class="field-input" id="skills" name="skills" placeholder="Comma-separated, e.g. Photography, Styling">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="deadline">Deadline / Timeline</label>
+          <input class="field-input" id="deadline" name="deadline" placeholder="e.g. June 30 or Open">
+        </div>
+
+        <div class="nav-row">
+          <button type="button" class="btn-secondary" data-back>Back</button>
+          <button type="submit" class="btn-primary" id="submit-btn">Post Opportunity</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('id');
+    let currentStep = 0;
+    let existingRecord = null;
+    const dirtyFields = {};
+
+    const form = document.getElementById('opp-form');
+    const errorBanner = document.getElementById('error-banner');
+    const pageTitle = document.getElementById('page-title');
+    const submitBtn = document.getElementById('submit-btn');
+    const headerSave = document.getElementById('header-save');
+    const paySection = document.getElementById('pay-section');
+    const payInput = document.getElementById('pay');
+    const payLabel = document.getElementById('pay-label');
+    const compInput = document.getElementById('compensation_type');
+    const typeOptions = document.getElementById('type-options');
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add('show');
+    }
+
+    function clearError() {
+      errorBanner.classList.remove('show');
+    }
+
+    function setStep(step) {
+      currentStep = step;
+      document.querySelectorAll('.step-panel').forEach((panel) => {
+        panel.classList.toggle('active', Number(panel.dataset.step) === step);
+      });
+      document.querySelectorAll('.step-dot').forEach((dot) => {
+        const i = Number(dot.dataset.step);
+        dot.classList.toggle('active', i === step);
+        dot.classList.toggle('done', i < step);
+      });
+      headerSave.style.display = editId ? 'block' : 'none';
+    }
+
+    function selectCompType(type) {
+      compInput.value = type;
+      dirtyFields.compensation_type = type;
+
+      typeOptions.querySelectorAll('.type-option').forEach((opt) => {
+        opt.classList.toggle('selected', opt.dataset.type === type);
+      });
+
+      if (type === 'paid') {
+        paySection.style.display = 'block';
+        payLabel.textContent = 'Budget / Rate';
+        payInput.placeholder = 'e.g. $1,500 flat';
+        if (!payInput.value || payInput.dataset.auto === 'true') {
+          payInput.value = '';
+        }
+      } else if (type === 'trade') {
+        paySection.style.display = 'block';
+        payLabel.textContent = 'What you offer in trade';
+        payInput.placeholder = 'e.g. Skills Trade, promo on my podcast';
+        if (!payInput.value || payInput.dataset.auto === 'true' || payInput.value.includes('$')) {
+          payInput.value = KINCollab.COMP_PAY_DEFAULTS.trade;
+          payInput.dataset.auto = 'true';
+        }
+      } else {
+        paySection.style.display = 'block';
+        payLabel.textContent = 'Credit / Benefit';
+        payInput.placeholder = 'e.g. Portfolio Credit';
+        if (!payInput.value || payInput.dataset.auto === 'true' || payInput.value.includes('$')) {
+          payInput.value = KINCollab.COMP_PAY_DEFAULTS.volunteer;
+          payInput.dataset.auto = 'true';
+        }
+      }
+
+      dirtyFields.pay = payInput.value;
+    }
+
+    function hydrateForm(record) {
+      document.getElementById('title').value = record.title || '';
+      document.getElementById('description').value = record.description || '';
+      document.getElementById('location').value = record.location || '';
+      document.getElementById('skills').value = (record.skills || []).join(', ');
+      document.getElementById('deadline').value = record.deadline || '';
+
+      const compType = KINCollab.getCompensationType(record) || 'paid';
+      payInput.value = record.pay || '';
+      payInput.dataset.auto = 'false';
+      selectCompType(compType);
+    }
+
+    function trackDirtyFields() {
+      ['title', 'description', 'location', 'pay', 'skills', 'deadline'].forEach((name) => {
+        const el = form.elements[name];
+        if (!el) return;
+        el.addEventListener('input', () => {
+          dirtyFields[name] = el.value;
+          if (name === 'pay') payInput.dataset.auto = 'false';
+        });
+      });
+    }
+
+    function validateStep(step) {
+      if (step === 0) {
+        if (!form.title.value.trim()) return showError('Please add a title.'), false;
+        if (!form.description.value.trim()) return showError('Please add a description.'), false;
+        if (!form.location.value.trim()) return showError('Please add a location.'), false;
+      }
+      if (step === 1) {
+        if (!compInput.value) return showError('Please select a compensation type.'), false;
+        if (compInput.value === 'paid' && !payInput.value.trim()) {
+          return showError('Please enter a budget or rate for paid opportunities.'), false;
+        }
+      }
+      clearError();
+      return true;
+    }
+
+    function buildChangesFromDirty() {
+      const changes = { ...dirtyFields };
+
+      if (dirtyFields.skills !== undefined) {
+        changes.skills = dirtyFields.skills
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      if (dirtyFields.compensation_type !== undefined || dirtyFields.pay !== undefined) {
+        const synced = KINCollab.buildCompensationFields(
+          dirtyFields.compensation_type ?? KINCollab.getCompensationType(existingRecord),
+          dirtyFields.pay ?? existingRecord?.pay
+        );
+        changes.compensation_type = synced.compensation_type;
+        changes.pay = synced.pay;
+      }
+
+      return changes;
+    }
+
+    async function handleSubmit(e) {
+      e.preventDefault();
+      if (!validateStep(2)) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = editId ? 'Saving...' : 'Posting...';
+
+      try {
+        const changes = editId ? buildChangesFromDirty() : {
+          title: form.title.value.trim(),
+          description: form.description.value.trim(),
+          location: form.location.value.trim(),
+          compensation_type: compInput.value,
+          pay: payInput.value.trim(),
+          skills: form.skills.value.split(',').map((s) => s.trim()).filter(Boolean),
+          deadline: form.deadline.value.trim() || 'Open',
+        };
+
+        const synced = KINCollab.buildCompensationFields(
+          changes.compensation_type ?? compInput.value,
+          changes.pay ?? payInput.value
+        );
+        changes.compensation_type = synced.compensation_type;
+        changes.pay = synced.pay;
+
+        await KINCollab.saveOpportunity(existingRecord, changes);
+        window.location.href = 'collab.html';
+      } catch (err) {
+        showError(err.message || 'Could not save. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = editId ? 'Save Changes' : 'Post Opportunity';
+      }
+    }
+
+    typeOptions.addEventListener('click', (e) => {
+      const option = e.target.closest('.type-option');
+      if (!option) return;
+      selectCompType(option.dataset.type);
+    });
+
+    document.querySelectorAll('[data-next]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!validateStep(currentStep)) return;
+        setStep(currentStep + 1);
+      });
+    });
+
+    document.querySelectorAll('[data-back]').forEach((btn) => {
+      btn.addEventListener('click', () => setStep(currentStep - 1));
+    });
+
+    headerSave.addEventListener('click', () => form.requestSubmit());
+
+    form.addEventListener('submit', handleSubmit);
+
+    trackDirtyFields();
+
+    (async function init() {
+      if (editId) {
+        pageTitle.textContent = 'Edit Opportunity';
+        submitBtn.textContent = 'Save Changes';
+        existingRecord = await KINCollab.getOpportunity(editId);
+        if (!existingRecord) {
+          showError('Opportunity not found.');
+          return;
+        }
+        if (!KINCollab.isOwnPost(existingRecord) && !editId.startsWith('seed-')) {
+          // Allow editing demo/local posts; remote posts from others are read-only in prototype
+        }
+        hydrateForm(existingRecord);
+      } else {
+        selectCompType('paid');
+      }
+    })();
+  </script>
+</body>
+</html>
