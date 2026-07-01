@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>List Event — KIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="js/event-api.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --terra: #C4622D;
+      --terra-light: #E8825A;
+      --terra-pale: #F5DDD3;
+      --charcoal: #1E1A17;
+      --muted: #9A8478;
+      --warm-white: #FDFAF5;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--warm-white);
+      color: var(--charcoal);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid rgba(30,26,23,0.08);
+      padding: 60px 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cancel-btn {
+      font-weight: 500;
+      font-size: 15px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .header-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--charcoal);
+    }
+
+    .submit-btn {
+      background: var(--terra);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 14px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .content {
+      padding: 24px 20px 100px;
+    }
+
+    .intro {
+      margin-bottom: 24px;
+    }
+
+    .intro-title {
+      font-family: 'Fraunces', serif;
+      font-weight: 700;
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .intro-sub {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      font-weight: 600;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+    }
+
+    .field-input,
+    .field-textarea,
+    .field-select {
+      width: 100%;
+      background: white;
+      border: 1.5px solid rgba(30,26,23,0.12);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--charcoal);
+    }
+
+    .field-input::placeholder,
+    .field-textarea::placeholder {
+      color: var(--muted);
+    }
+
+    .field-input:focus,
+    .field-textarea:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--terra);
+    }
+
+    .field-textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .field-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-style: italic;
+    }
+
+    .datetime-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .datetime-row .field-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(229,57,53,0.1);
+      border: 1px solid rgba(229,57,53,0.25);
+      color: #c62828;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <a href="community.html" class="cancel-btn">Cancel</a>
+    <div class="header-title" id="page-title">List Event</div>
+    <button type="button" class="submit-btn" id="submit-btn" onclick="handleSubmit()">Post</button>
+  </div>
+
+  <div class="content">
+    <div class="intro">
+      <div class="intro-title">Share your event</div>
+      <div class="intro-sub">Workshops, pop-ups, showcases — reach creators in your city.</div>
+    </div>
+
+    <div class="error-banner" id="error-banner"></div>
+
+    <form id="event-form" novalidate>
+      <div class="field-group">
+        <label class="field-label" for="title">Event Title</label>
+        <input class="field-input" id="title" name="title" placeholder="e.g. KIN LA Portfolio Night" required>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="description">Description</label>
+        <textarea class="field-input field-textarea" id="description" name="description" placeholder="What should attendees expect? Include any details about the format, who it's for, and what to bring..." required></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="event_type">Event Type</label>
+        <select class="field-select" id="event_type" name="event_type" required>
+          <option value="">Select a type</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Date &amp; Time</label>
+        <div class="datetime-row">
+          <div class="field-group">
+            <input class="field-input" type="date" id="event_date" name="event_date" required>
+          </div>
+          <div class="field-group">
+            <input class="field-input" type="time" id="event_time" name="event_time" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="location">Location</label>
+        <input class="field-input" id="location" name="location" placeholder="e.g. The Broad, DTLA or Online" required>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="price">Ticket Price (Optional)</label>
+        <input class="field-input" id="price" name="price" placeholder="e.g. Free, $15, $25">
+        <div class="field-note">Leave blank if the event is free</div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="rsvp_limit">RSVP Limit (Optional)</label>
+        <input type="number" class="field-input" id="rsvp_limit" name="rsvp_limit" placeholder="e.g. 50" min="1" step="1" inputmode="numeric">
+        <div class="field-note">Leave blank for unlimited RSVPs</div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('id');
+    const form = document.getElementById('event-form');
+    const errorBanner = document.getElementById('error-banner');
+    const submitBtn = document.getElementById('submit-btn');
+    const pageTitle = document.getElementById('page-title');
+    const typeSelect = document.getElementById('event_type');
+    let existingRecord = null;
+
+    KINEvents.EVENT_TYPES.forEach((type) => {
+      const opt = document.createElement('option');
+      opt.value = type;
+      opt.textContent = type;
+      typeSelect.appendChild(opt);
+    });
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add('show');
+    }
+
+    function clearError() {
+      errorBanner.classList.remove('show');
+    }
+
+    function hydrateForm(record) {
+      form.title.value = record.title || '';
+      form.description.value = record.description || '';
+      form.event_type.value = record.event_type || '';
+      form.event_date.value = record.event_date || '';
+      form.event_time.value = record.event_time || '';
+      form.location.value = record.location || '';
+      form.price.value = record.price || '';
+      form.rsvp_limit.value = record.rsvp_limit != null ? record.rsvp_limit : '';
+    }
+
+    function validateForm() {
+      if (!form.title.value.trim()) {
+        showError('Please add an event title.');
+        return false;
+      }
+      if (!form.description.value.trim()) {
+        showError('Please add a description.');
+        return false;
+      }
+      if (!form.event_type.value) {
+        showError('Please select an event type.');
+        return false;
+      }
+      if (!form.event_date.value) {
+        showError('Please select a date.');
+        return false;
+      }
+      if (!form.event_time.value) {
+        showError('Please select a time.');
+        return false;
+      }
+      if (!form.location.value.trim()) {
+        showError('Please add a location.');
+        return false;
+      }
+
+      const limitRaw = form.rsvp_limit.value.trim();
+      if (limitRaw !== '') {
+        const limit = parseInt(limitRaw, 10);
+        if (!Number.isFinite(limit) || limit < 1) {
+          showError('RSVP limit must be a whole number of at least 1.');
+          return false;
+        }
+      }
+
+      clearError();
+      return true;
+    }
+
+    async function handleSubmit() {
+      if (!validateForm()) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = editId ? 'Saving...' : 'Posting...';
+
+      try {
+        const changes = {
+          title: form.title.value.trim(),
+          description: form.description.value.trim(),
+          event_type: form.event_type.value,
+          event_date: form.event_date.value,
+          event_time: form.event_time.value,
+          location: form.location.value.trim(),
+          price: form.price.value.trim() || 'Free',
+          rsvp_limit: KINEvents.parseRsvpLimit(form.rsvp_limit.value.trim()),
+        };
+
+        await KINEvents.saveEvent(existingRecord, changes);
+        window.location.href = 'community.html';
+      } catch (err) {
+        showError(err.message || 'Could not save. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.textContent = editId ? 'Save' : 'Post';
+      }
+    }
+
+    (async function init() {
+      if (editId) {
+        pageTitle.textContent = 'Edit Event';
+        submitBtn.textContent = 'Save';
+        existingRecord = KINEvents.getEvent(editId);
+        if (!existingRecord) {
+          showError('Event not found.');
+          return;
+        }
+        hydrateForm(existingRecord);
+      }
+    })();
+  </script>
+
+</body>
+</html>
